@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR Team - Admin Panel</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f4f4;padding:15px}
+.box{background:white;padding:15px;border-radius:12px;margin-bottom:15px}
+input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+button{width:100%;padding:12px;background:#0b5e2e;color:white;border:none;border-radius:8px;font-weight:bold;margin-top:5px}
+.btn2{background:#007bff}.btn3{background:#ff9800}.btn4{background:red}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{border:1px solid #ddd;padding:6px;text-align:left}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h2 style="text-align:center">Chak 14 MR Team - Admin Panel</h2>
+<div id="loginBox" class="box">
+<h3>Team Login</h3>
+<input id="lName" placeholder="Apna Naam Likho">
+<input id="lPass" type="password" placeholder="Password Likho">
+<button onclick="login()">Login Karo</button>
+<p style="font-size:12px">Pehli dafa Login: Naam - <b>Malik</b> Password - <b>1234</b></p>
+</div>
+<div id="mainBox" class="hidden">
+<p>Welcome: <b id="showAdmin"></b> <button class="btn4" onclick="logout()" style="width:auto;padding:5px 10px">Logout</button></p>
+<div class="box">
+<h3>1. Naya Admin Banao</h3>
+<input id="aName" placeholder="Naye Admin ka Naam">
+<input id="aPass" placeholder="Uska Password">
+<button class="btn2" onclick="addAdmin()">Admin Add Karo</button>
+<div id="adminList"></div>
+</div>
+<div class="box">
+<h3>2. Team Member Add Karo</h3>
+<input id="tName" placeholder="Larke ka Naam - Misal: Ali">
+<button class="btn3" onclick="addTeam()">Team Member Add Karo</button>
+<div id="teamList"></div>
+</div>
+<div class="box">
+<h3>3. Naya Client Add Karo</h3>
+<input id="cName" placeholder="Client ka Naam">
+<input id="cNum" placeholder="Client ka Number">
+<select id="cWork"><option>Poster Design</option><option>Video Editing</option><option>Marketing</option><option>Business Promotion</option></select>
+<input id="cMoney" type="number" placeholder="Kitne Paise Liye?">
+<select id="cTo"></select>
+<select id="cStatus"><option>Pending</option><option>Kaam Ho Raha Hai</option><option>Complete</option></select>
+<button onclick="addClient()">Client Save Karo</button>
+</div>
+<div class="box">
+<h3>4. Sab Clients Aur Kaam</h3>
+<div id="clientList"></div>
+<p><b>Total Clients:</b> <span id="totC">0</span> | <b>Total Paise:</b> <span id="totM">0</span></p>
+</div>
+<a href="index.html" style="display:block;text-align:center">Wapis Website Pe Jao</a>
+</div>
+<script>
+let admins = JSON.parse(localStorage.getItem('admins')||'[{"name":"Malik","pass":"1234"}]');
+let team = JSON.parse(localStorage.getItem('team')||'[]');
+let clients = JSON.parse(localStorage.getItem('clients')||'[]');
+let current = "";
+function save(){localStorage.setItem('admins',JSON.stringify(admins));localStorage.setItem('team',JSON.stringify(team));localStorage.setItem('clients',JSON.stringify(clients));render();}
+function login(){
+let n=document.getElementById('lName').value.trim();
+let p=document.getElementById('lPass').value.trim();
+let f=admins.find(a=>a.name.toLowerCase()==n.toLowerCase() && a.pass==p);
+if(f){current=f.name;document.getElementById('loginBox').classList.add('hidden');document.getElementById('mainBox').classList.remove('hidden');document.getElementById('showAdmin').innerText=current;render();}
+else alert('Naam ya Password Ghalat Hai!');
+}
+function logout(){location.reload();}
+function addAdmin(){
+let n=document.getElementById('aName').value.trim();let p=document.getElementById('aPass').value.trim();
+if(!n||!p) return alert('Naam aur Password likho');
+admins.push({name:n,pass:p});save();alert('Admin Ban Gaya!');
+}
+function addTeam(){
+let n=document.getElementById('tName').value.trim();
+if(!n) return alert('Naam likho');
+team.push(n);save();
+}
+function addClient(){
+let c={name:document.getElementById('cName').value, num:document.getElementById('cNum').value, work:document.getElementById('cWork').value, money:document.getElementById('cMoney').value||0, to:document.getElementById('cTo').value, status:document.getElementById('cStatus').value};
+if(!c.name) return alert('Client ka naam likho');
+clients.push(c);save();alert('Client Save Ho Gaya!');
+}
+function delClient(i){if(confirm('Delete karna hai?')){clients.splice(i,1);save();}}
+function render(){
+document.getElementById('adminList').innerHTML=admins.map(a=>'<p>👤 '+a.name+' - Pass: '+a.pass+'</p>').join('');
+document.getElementById('teamList').innerHTML=team.map(t=>'<p>🧑 '+t+'</p>').join('');
+document.getElementById('cTo').innerHTML=team.map(t=>'<option>'+t+'</option>').join('')||'<option>Khud</option>';
+let html='<table><tr><th>Client</th><th>Kaam</th><th>Kisko Diya</th><th>Paise</th><th>Status</th><th></th></tr>';
+let tot=0;
+clients.forEach((c,i)=>{tot+=Number(c.money);html+='<tr><td>'+c.name+'<br>'+c.num+'</td><td>'+c.work+'</td><td>'+c.to+'</td><td>'+c.money+'</td><td>'+c.status+'</td><td><button onclick="delClient('+i+')" style="background:red;padding:5px">X</button></td></tr>'});
+html+='</table>';document.getElementById('clientList').innerHTML=html;
+document.getElementById('totC').innerText=clients.length;document.getElementById('totM').innerText=tot;
+}
+</script>
+</body>
+</html>
