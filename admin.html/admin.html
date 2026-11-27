@@ -3,99 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MR Team - Admin Panel</title>
+<title>MR Team - Final Setup</title>
 <style>
 body{font-family:Arial;margin:0;background:#f4f4f4;padding:15px}
 .box{background:white;padding:15px;border-radius:12px;margin-bottom:15px}
 input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 button{width:100%;padding:12px;background:#0b5e2e;color:white;border:none;border-radius:8px;font-weight:bold;margin-top:5px}
-.btn2{background:#007bff}.btn3{background:#ff9800}.btn4{background:red}
+.btn3{background:#ff9800}.btn4{background:red}
 table{width:100%;font-size:13px;border-collapse:collapse}
 td,th{border:1px solid #ddd;padding:6px;text-align:left}
 .hidden{display:none}
 </style>
 </head>
 <body>
-<h2 style="text-align:center">Chak 14 MR Team - Admin Panel</h2>
-<div id="loginBox" class="box">
-<h3>Team Login</h3>
-<input id="lName" placeholder="Apna Naam Likho">
-<input id="lPass" type="password" placeholder="Password Likho">
+<h2 style="text-align:center">Chak 14 MR Team</h2>
+<div class="box">
+<h3>👋 Member Join - Gmail Se</h3>
+<input id="jName" placeholder="Apna Naam">
+<input id="jMail" placeholder="Apni Gmail - Lazmi">
+<button class="btn3" onclick="join()">Request Bhejo</button>
+<p id="joinMsg" style="font-size:13px;color:green"></p>
+</div>
+<div class="box">
+<h3>📋 Sab Ko Nazar Aane Wala Kaam - Sirf Kaam</h3>
+<div id="publicWork"></div>
+</div>
+<div class="box" style="text-align:center">
+<button onclick="showLogin()" style="width:auto;background:#333">Admin Login</button>
+</div>
+<div id="loginBox" class="box hidden">
+<h3>Admin Login</h3>
+<input id="lName" placeholder="Naam - Malik">
+<input id="lPass" type="password" placeholder="Password - 1234">
 <button onclick="login()">Login Karo</button>
-<p style="font-size:12px">Pehli dafa Login: Naam - <b>Malik</b> Password - <b>1234</b></p>
 </div>
-<div id="mainBox" class="hidden">
-<p>Welcome: <b id="showAdmin"></b> <button class="btn4" onclick="logout()" style="width:auto;padding:5px 10px">Logout</button></p>
+<div id="adminBox" class="hidden">
+<p>Welcome Admin: <b>Malik</b> <button class="btn4" onclick="logout()" style="width:auto;padding:5px 10px">Logout</button></p>
 <div class="box">
-<h3>1. Naya Admin Banao</h3>
-<input id="aName" placeholder="Naye Admin ka Naam">
-<input id="aPass" placeholder="Uska Password">
-<button class="btn2" onclick="addAdmin()">Admin Add Karo</button>
-<div id="adminList"></div>
+<h3>1. Requests - Approve Karo</h3>
+<div id="reqList"></div>
 </div>
 <div class="box">
-<h3>2. Team Member Add Karo</h3>
-<input id="tName" placeholder="Larke ka Naam - Misal: Ali">
-<button class="btn3" onclick="addTeam()">Team Member Add Karo</button>
-<div id="teamList"></div>
+<h3>2. Approved Members</h3>
+<div id="memberList"></div>
 </div>
 <div class="box">
-<h3>3. Naya Client Add Karo</h3>
+<h3>3. Naya Kaam + Client Add Karo - Sirf Admin Dekhega</h3>
+<input id="wTitle" placeholder="Kaam Kya Hai?">
 <input id="cName" placeholder="Client ka Naam">
+<input id="cMail" placeholder="Client ki Gmail - Lazmi">
 <input id="cNum" placeholder="Client ka Number">
-<select id="cWork"><option>Poster Design</option><option>Video Editing</option><option>Marketing</option><option>Business Promotion</option></select>
-<input id="cMoney" type="number" placeholder="Kitne Paise Liye?">
+<input id="cMoney" type="number" placeholder="Paise Kitne? - Sirf Admin Dekhega">
 <select id="cTo"></select>
 <select id="cStatus"><option>Pending</option><option>Kaam Ho Raha Hai</option><option>Complete</option></select>
-<button onclick="addClient()">Client Save Karo</button>
+<button onclick="addWork()">Kaam Save Karo</button>
 </div>
 <div class="box">
-<h3>4. Sab Clients Aur Kaam</h3>
-<div id="clientList"></div>
-<p><b>Total Clients:</b> <span id="totC">0</span> | <b>Total Paise:</b> <span id="totM">0</span></p>
+<h3>4. Full Details - Sirf Admin + Malik</h3>
+<div id="fullList"></div>
+<p><b>Total Kaam:</b> <span id="totW">0</span> | <b>Total Income:</b> <span id="totM">0</span> - Ye Member ko NAHI dikhega</p>
 </div>
-<a href="index.html" style="display:block;text-align:center">Wapis Website Pe Jao</a>
 </div>
 <script>
-let admins = JSON.parse(localStorage.getItem('admins')||'[{"name":"Malik","pass":"1234"}]');
-let team = JSON.parse(localStorage.getItem('team')||'[]');
-let clients = JSON.parse(localStorage.getItem('clients')||'[]');
-let current = "";
-function save(){localStorage.setItem('admins',JSON.stringify(admins));localStorage.setItem('team',JSON.stringify(team));localStorage.setItem('clients',JSON.stringify(clients));render();}
+let members = JSON.parse(localStorage.getItem('mr_members')||'[]');
+let works = JSON.parse(localStorage.getItem('mr_works')||'[]');
+function save(){localStorage.setItem('mr_members',JSON.stringify(members));localStorage.setItem('mr_works',JSON.stringify(works));render();}
+function join(){
+let n=document.getElementById('jName').value.trim();
+let m=document.getElementById('jMail').value.trim();
+if(!n||!m) return alert('Naam aur Gmail dono lazmi hain');
+if(!m.includes('@')) return alert('Sahi Gmail likho');
+if(members.find(x=>x.mail.toLowerCase()==m.toLowerCase())) return alert('Ye Gmail pehle se Request me hai');
+members.push({name:n,mail:m,status:'Request'});
+save();
+document.getElementById('joinMsg').innerText='Ho gaya! Request Admin ke paas chali gayi. Approve ka wait karo. Gmail: '+m;
+document.getElementById('jName').value='';document.getElementById('jMail').value='';
+}
+function showLogin(){document.getElementById('loginBox').classList.remove('hidden');}
 function login(){
 let n=document.getElementById('lName').value.trim();
 let p=document.getElementById('lPass').value.trim();
-let f=admins.find(a=>a.name.toLowerCase()==n.toLowerCase() && a.pass==p);
-if(f){current=f.name;document.getElementById('loginBox').classList.add('hidden');document.getElementById('mainBox').classList.remove('hidden');document.getElementById('showAdmin').innerText=current;render();}
-else alert('Naam ya Password Ghalat Hai!');
+if(n.toLowerCase()=='malik' && p=='1234'){document.getElementById('loginBox').classList.add('hidden');document.getElementById('adminBox').classList.remove('hidden');render();}
+else alert('Naam ya Password Ghalat!');
 }
 function logout(){location.reload();}
-function addAdmin(){
-let n=document.getElementById('aName').value.trim();let p=document.getElementById('aPass').value.trim();
-if(!n||!p) return alert('Naam aur Password likho');
-admins.push({name:n,pass:p});save();alert('Admin Ban Gaya!');
+function approve(i){members[i].status='Approved';save();}
+function reject(i){if(confirm('Reject karna hai?')){members.splice(i,1);save();}}
+function addWork(){
+let w={title:document.getElementById('wTitle').value, cname:document.getElementById('cName').value, cmail:document.getElementById('cMail').value, cnum:document.getElementById('cNum').value, money:document.getElementById('cMoney').value||0, to:document.getElementById('cTo').value, status:document.getElementById('cStatus').value};
+if(!w.title) return alert('Kaam likho');
+if(!w.cmail || !w.cmail.includes('@')) return alert('Client ki Gmail Lazmi Hai');
+works.push(w);save();alert('Kaam Save Ho Gaya');
 }
-function addTeam(){
-let n=document.getElementById('tName').value.trim();
-if(!n) return alert('Naam likho');
-team.push(n);save();
-}
-function addClient(){
-let c={name:document.getElementById('cName').value, num:document.getElementById('cNum').value, work:document.getElementById('cWork').value, money:document.getElementById('cMoney').value||0, to:document.getElementById('cTo').value, status:document.getElementById('cStatus').value};
-if(!c.name) return alert('Client ka naam likho');
-clients.push(c);save();alert('Client Save Ho Gaya!');
-}
-function delClient(i){if(confirm('Delete karna hai?')){clients.splice(i,1);save();}}
+function delWork(i){if(confirm('Delete?')){works.splice(i,1);save();}}
 function render(){
-document.getElementById('adminList').innerHTML=admins.map(a=>'<p>👤 '+a.name+' - Pass: '+a.pass+'</p>').join('');
-document.getElementById('teamList').innerHTML=team.map(t=>'<p>🧑 '+t+'</p>').join('');
-document.getElementById('cTo').innerHTML=team.map(t=>'<option>'+t+'</option>').join('')||'<option>Khud</option>';
-let html='<table><tr><th>Client</th><th>Kaam</th><th>Kisko Diya</th><th>Paise</th><th>Status</th><th></th></tr>';
+let pw = works.length ? '<table><tr><th>Kaam</th><th>Kisko Diya</th><th>Status</th></tr>' + works.map(w=>'<tr><td>'+w.title+'</td><td>'+w.to+'</td><td>'+w.status+'</td></tr>').join('') + '</table>' : 'Abhi koi kaam nahi hai';
+document.getElementById('publicWork').innerHTML = pw;
+let req = members.filter(m=>m.status=='Request');
+document.getElementById('reqList').innerHTML = req.length ? req.map((m,i)=>{
+let realIndex = members.indexOf(m);
+return '<p>📩 '+m.name+' - '+m.mail+' <br><button onclick="approve('+realIndex+')" style="width:auto;background:green;padding:6px 12px">Approve ✅</button> <button onclick="reject('+realIndex+')" style="width:auto;background:red;padding:6px 12px">Reject ❌</button></p>';
+}).join('') : 'Koi Request nahi hai';
+let app = members.filter(m=>m.status=='Approved');
+document.getElementById('memberList').innerHTML = app.length ? app.map(m=>'<p>✅ '+m.name+' - '+m.mail+'</p>').join('') : 'Koi Approved Member nahi';
+document.getElementById('cTo').innerHTML = app.map(m=>'<option>'+m.name+'</option>').join('') || '<option>Khud</option>';
 let tot=0;
-clients.forEach((c,i)=>{tot+=Number(c.money);html+='<tr><td>'+c.name+'<br>'+c.num+'</td><td>'+c.work+'</td><td>'+c.to+'</td><td>'+c.money+'</td><td>'+c.status+'</td><td><button onclick="delClient('+i+')" style="background:red;padding:5px">X</button></td></tr>'});
-html+='</table>';document.getElementById('clientList').innerHTML=html;
-document.getElementById('totC').innerText=clients.length;document.getElementById('totM').innerText=tot;
+let fl = works.length ? '<table><tr><th>Kaam</th><th>Client Full Detail</th><th>Paise</th><th>Status</th><th></th></tr>' + works.map((w,i)=>{tot+=Number(w.money);return '<tr><td>'+w.title+'<br>Kisko: '+w.to+'</td><td>'+w.cname+'<br>'+w.cmail+'<br>'+w.cnum+'</td><td>'+w.money+'</td><td>'+w.status+'</td><td><button onclick="delWork('+i+')" style="background:red;padding:5px">X</button></td></tr>';}).join('') + '</table>' : 'Koi kaam nahi';
+document.getElementById('fullList').innerHTML = fl;
+document.getElementById('totW').innerText = works.length;
+document.getElementById('totM').innerText = tot;
 }
+render();
 </script>
 </body>
 </html>
