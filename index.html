@@ -5,147 +5,176 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MR Team - Join Request</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#0f172a;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:15px}
-.card{background:#1e293b;width:100%;max-width:420px;padding:25px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.logo{text-align:center;font-size:28px;font-weight:900;color:#38bdf8;margin-bottom:5px}
-.sub{text-align:center;color:#94a3b8;font-size:14px;margin-bottom:20px}
-label{font-size:13px;color:#cbd5e1}
-input{width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;outline:none}
-input:focus{border-color:#38bdf8}
-button{width:100%;padding:13px;border:0;border-radius:10px;background:#38bdf8;color:#000;font-weight:800;font-size:16px;cursor:pointer}
-button:hover{background:#0ea5e9;color:#fff}
-.small{text-align:center;margin-top:14px;font-size:13px;color:#94a3b8}
-.small a{color:#38bdf8;cursor:pointer;text-decoration:underline}
-.msg{text-align:center;margin-top:10px;font-size:14px;color:#4ade80}
-.hidden{display:none}
-.admin-link{text-align:center;margin-top:20px;font-size:11px;color:#475569;cursor:pointer}
-table{width:100%;font-size:13px;border-collapse:collapse;margin-top:10px}
-td,th{border:1px solid #334155;padding:8px;text-align:left}
-.approve{background:#22c55e;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;border:0;width:auto}
-.reject{background:#ef4444;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;border:0;width:auto}
+* { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+body { background:#0f172a; color:white; min-height:100vh; display:flex; justify-content:center; align-items:center; padding:15px; }
+.box { background:#1e293b; width:100%; max-width:420px; padding:25px; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.5); }
+h1 { text-align:center; color:#38bdf8; font-size:26px; }
+p.sub { text-align:center; color:#cbd5e1; font-size:14px; margin:8px 0 20px; }
+label { font-size:14px; color:#e2e8f0; display:block; margin-top:12px; }
+input { width:100%; padding:12px; margin-top:6px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:white; outline:none; font-size:15px; }
+input:focus { border-color:#38bdf8; }
+button { width:100%; padding:13px; margin-top:18px; border:none; border-radius:8px; background:#38bdf8; color:#0f172a; font-weight:bold; font-size:16px; cursor:pointer; }
+button.green { background:#22c55e; color:white; }
+button.red { background:#ef4444; color:white; }
+button.gray { background:#475569; color:white; }
+.small-links { display:flex; justify-content:space-between; margin-top:18px; font-size:12px; }
+.small-links a { color:#94a3b8; cursor:pointer; text-decoration:underline; }
+.hidden { display:none; }
+.card { background:#0f172a; padding:12px; border-radius:10px; margin-top:10px; border:1px solid #334155; }
+.card b { color:#38bdf8; }
+.msg { text-align:center; margin-top:12px; font-size:14px; color:#4ade80; }
+hr { border:1px solid #334155; margin:15px 0; }
 </style>
 </head>
 <body>
 
-<!-- 1. PUBLIC PAGE - Sirf Aam Bande Ko Ye Nazar Aayega -->
-<div class="card" id="publicPage">
-  <div class="logo">MR TEAM</div>
-  <div class="sub">Professional Team - Join Request</div>
+<!-- 1. PUBLIC - SIRF REQUEST WALA PAGE -->
+<div class="box" id="publicBox">
+  <h1>Welcome to MR Team</h1>
+  <p class="sub">Join karne ke liye request bhejein</p>
+
   <label>Apna Naam</label>
-  <input id="reqName" placeholder="Apna poora naam likhen">
+  <input id="reqName" placeholder="Apna naam likhein">
   <label>Apni Gmail</label>
   <input id="reqEmail" placeholder="example@gmail.com">
   <button onclick="sendRequest()">Send Join Request</button>
   <div class="msg" id="reqMsg"></div>
-  <div class="small">Already Approved? <a onclick="showMemberLogin()">Member Login</a></div>
-  <div class="admin-link" onclick="showAdminLogin()">Admin</div>
+
+  <div class="small-links">
+    <a onclick="showBox('memberLoginBox')">Already Approved? Login</a>
+    <a onclick="showBox('adminLoginBox')">Admin</a>
+  </div>
 </div>
 
-<!-- 2. MEMBER LOGIN - Sirf Approved Member Ke Liye -->
-<div class="card hidden" id="memberLogin">
-  <div class="logo">Member Login</div>
-  <div class="sub">Sirf Approved Members</div>
+<!-- 2. MEMBER LOGIN - CHUPA HUA -->
+<div class="box hidden" id="memberLoginBox">
+  <h1>Member Login</h1>
+  <p class="sub">Sirf Approved Member login karein</p>
   <label>Apni Gmail</label>
-  <input id="memEmail" placeholder="Wahi Gmail jo request me di thi">
-  <button onclick="memberLogin()">Login</button>
-  <div class="msg" id="memMsg"></div>
-  <div class="small"><a onclick="backToPublic()">Back</a></div>
+  <input id="memberEmail" placeholder="Approved Gmail">
+  <button class="green" onclick="memberLogin()">Login as Member</button>
+  <button class="gray" onclick="showBox('publicBox')">Back</button>
+  <div class="msg" id="memberMsg"></div>
 </div>
 
-<!-- 3. MEMBER WORK PAGE - Approve Ke Baad -->
-<div class="card hidden" id="memberPage">
-  <div class="logo">Welcome! 🎉</div>
-  <div class="sub" id="welcomeText"></div>
-  <p style="text-align:center;color:#cbd5e1">Ye andar wala kaam wala page hai. Ye sirf approved members ko nazar aata hai.</p>
-  <button onclick="logout()">Logout</button>
-</div>
-
-<!-- 4. ADMIN LOGIN - Sirf Owner Ko -->
-<div class="card hidden" id="adminLogin">
-  <div class="logo">Owner / Admin</div>
-  <div class="sub">Sirf Owner Ke Liye</div>
+<!-- 3. ADMIN LOGIN - CHUPA HUA -->
+<div class="box hidden" id="adminLoginBox">
+  <h1>Owner / Admin Login</h1>
+  <p class="sub">Sirf Owner ke liye</p>
   <label>Admin Password</label>
-  <input type="password" id="adminPass" placeholder="Password likhen">
+  <input id="adminPass" type="password" placeholder="Password">
   <button onclick="adminLogin()">Login as Admin</button>
+  <button class="gray" onclick="showBox('publicBox')">Back</button>
   <div class="msg" id="adminMsg"></div>
-  <div class="small"><a onclick="backToPublic()">Back</a></div>
 </div>
 
-<!-- 5. ADMIN DASHBOARD - Sirf Admin Ko -->
-<div class="card hidden" id="adminPage" style="max-width:600px">
-  <div class="logo">Admin Dashboard</div>
-  <div class="sub">Requests Approve / Reject Karen</div>
-  <div id="reqList"></div>
-  <button onclick="logout()" style="margin-top:15px;background:#ef4444;color:#fff">Logout Admin</button>
+<!-- 4. ADMIN DASHBOARD -->
+<div class="box hidden" id="adminBox">
+  <h1>Admin Panel</h1>
+  <p class="sub">Requests ko Approve / Reject karein</p>
+  <h3 style="margin-top:10px;">Pending Requests</h3>
+  <div id="pendingList"></div>
+  <hr>
+  <h3>Approved Members</h3>
+  <div id="approvedList"></div>
+  <button class="red" onclick="logout()">Logout</button>
+</div>
+
+<!-- 5. MEMBER DASHBOARD -->
+<div class="box hidden" id="memberBox">
+  <h1>Welcome Member!</h1>
+  <p class="sub" id="welcomeMember"></p>
+  <div class="card">
+    <b>MR Team Work Area</b><br><br>
+    Yahan tumhara kaam aayega.<br>
+    Owner jo kaam dega wo yahan show hoga.
+  </div>
+  <button class="red" onclick="logout()">Logout</button>
 </div>
 
 <script>
-// Data save hoga browser me
-let requests = JSON.parse(localStorage.getItem("mr_requests") || "[]");
-let approved = JSON.parse(localStorage.getItem("mr_approved") || "[]");
+function getData(k){ return JSON.parse(localStorage.getItem(k) || "[]"); }
+function saveData(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
 
-function showAll(id){
-  ["publicPage","memberLogin","memberPage","adminLogin","adminPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
+function showBox(id){
+  ['publicBox','memberLoginBox','adminLoginBox','adminBox','memberBox'].forEach(x=>{
+    document.getElementById(x).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
 }
-function backToPublic(){ showAll("publicPage"); }
-function showMemberLogin(){ showAll("memberLogin"); }
-function showAdminLogin(){ showAll("adminLogin"); }
 
 function sendRequest(){
-  let n=document.getElementById("reqName").value.trim();
-  let e=document.getElementById("reqEmail").value.trim().toLowerCase();
-  if(!n || !e){ document.getElementById("reqMsg").innerText="Pehle Naam aur Gmail likhen!"; return; }
-  requests.push({name:n,email:e});
-  localStorage.setItem("mr_requests",JSON.stringify(requests));
-  document.getElementById("reqMsg").innerText="Request bhej di gayi! Admin ke approve ka wait karen.";
-  document.getElementById("reqName").value=""; document.getElementById("reqEmail").value="";
-}
-
-function memberLogin(){
-  let e=document.getElementById("memEmail").value.trim().toLowerCase();
-  let found=approved.find(x=>x.email===e);
-  if(found){
-    document.getElementById("welcomeText").innerText="Hello "+found.name+", aap approve ho chuke hain!";
-    showAll("memberPage");
-  } else {
-    document.getElementById("memMsg").innerText="Aap abhi approve nahi hue. Pehle request bhejen.";
-    document.getElementById("memMsg").style.color="#f87171";
+  let n = document.getElementById('reqName').value.trim();
+  let e = document.getElementById('reqEmail').value.trim().toLowerCase();
+  if(!n || !e){ alert('Naam aur Gmail dono likhein'); return; }
+  let pending = getData('mr_pending');
+  let approved = getData('mr_approved');
+  if(pending.find(x=>x.email===e) || approved.find(x=>x.email===e)){
+    document.getElementById('reqMsg').innerText = 'Is Gmail se request pehle se bheji hui hai!';
+    return;
   }
+  pending.push({name:n, email:e});
+  saveData('mr_pending', pending);
+  document.getElementById('reqMsg').innerText = 'Request bhej di gayi! Approve hone ka wait karein.';
+  document.getElementById('reqName').value='';
+  document.getElementById('reqEmail').value='';
 }
 
 function adminLogin(){
-  let p=document.getElementById("adminPass").value;
-  // APNA PASSWORD YAHAN BADAL SAKTE HO
-  if(p==="admin123"){
-    showAll("adminPage"); loadRequests();
+  let p = document.getElementById('adminPass').value;
+  // PASSWORD YAHAN SE BADAL SAKTE HO
+  if(p === 'mrteam123'){
+    showBox('adminBox');
+    loadAdmin();
   } else {
-    document.getElementById("adminMsg").innerText="Galat Password!";
-    document.getElementById("adminMsg").style.color="#f87171";
+    document.getElementById('adminMsg').innerText = 'Wrong Password!';
   }
 }
 
-function loadRequests(){
-  let div=document.getElementById("reqList");
-  if(requests.length===0){ div.innerHTML="<p style='text-align:center'>Koi nayi request nahi hai.</p>"; return; }
-  let html="<table><tr><th>Naam</th><th>Gmail</th><th>Action</th></tr>";
-  requests.forEach((r,i)=>{
-    html+=`<tr><td>${r.name}</td><td>${r.email}</td><td><button class="approve" onclick="approveReq(${i})">Approve</button> <button class="reject" onclick="rejectReq(${i})">Reject</button></td></tr>`;
-  });
-  html+="</table>"; div.innerHTML=html;
+function loadAdmin(){
+  let pending = getData('mr_pending');
+  let approved = getData('mr_approved');
+  let pl = document.getElementById('pendingList');
+  let al = document.getElementById('approvedList');
+  if(pending.length===0) pl.innerHTML='<p style="font-size:13px;color:#94a3b8;margin-top:8px;">Koi pending request nahi hai.</p>';
+  else pl.innerHTML = pending.map((u,i)=>`
+    <div class="card"><b>${u.name}</b><br>${u.email}<br>
+    <button class="green" style="width:48%;display:inline-block;" onclick="approve(${i})">Approve</button>
+    <button class="red" style="width:48%;display:inline-block;" onclick="reject(${i})">Reject</button>
+    </div>`).join('');
+  if(approved.length===0) al.innerHTML='<p style="font-size:13px;color:#94a3b8;margin-top:8px;">Abhi koi member nahi hai.</p>';
+  else al.innerHTML = approved.map(u=>`<div class="card"><b>${u.name}</b><br>${u.email}</div>`).join('');
 }
-function approveReq(i){
-  approved.push(requests[i]);
-  localStorage.setItem("mr_approved",JSON.stringify(approved));
-  requests.splice(i,1); localStorage.setItem("mr_requests",JSON.stringify(requests));
-  loadRequests(); alert("Approve ho gaya!");
+
+function approve(i){
+  let pending = getData('mr_pending');
+  let approved = getData('mr_approved');
+  let user = pending.splice(i,1)[0];
+  approved.push(user);
+  saveData('mr_pending', pending);
+  saveData('mr_approved', approved);
+  loadAdmin();
 }
-function rejectReq(i){
-  requests.splice(i,1); localStorage.setItem("mr_requests",JSON.stringify(requests));
-  loadRequests();
+function reject(i){
+  let pending = getData('mr_pending');
+  pending.splice(i,1);
+  saveData('mr_pending', pending);
+  loadAdmin();
 }
-function logout(){ showAll("publicPage"); }
+
+function memberLogin(){
+  let e = document.getElementById('memberEmail').value.trim().toLowerCase();
+  let approved = getData('mr_approved');
+  let user = approved.find(x=>x.email===e);
+  if(user){
+    document.getElementById('welcomeMember').innerText = 'Hello ' + user.name + ' (' + user.email + ')';
+    showBox('memberBox');
+  } else {
+    document.getElementById('memberMsg').innerText = 'Aap Approved nahi hain! Pehle Request bhejein.';
+  }
+}
+
+function logout(){ showBox('publicBox'); }
 </script>
 </body>
 </html>
