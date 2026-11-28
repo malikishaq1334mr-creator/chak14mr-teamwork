@@ -28,36 +28,36 @@ hr { border:1px solid #334155; margin:15px 0; }
 </head>
 <body>
 
-<!-- 1. PUBLIC - SIRF REQUEST WALA PAGE -->
+<!-- 1. PUBLIC -->
 <div class="box" id="publicBox">
   <h1>Welcome to MR Team</h1>
   <p class="sub">Join karne ke liye request bhejein</p>
-
   <label>Apna Naam</label>
   <input id="reqName" placeholder="Apna naam likhein">
   <label>Apni Gmail</label>
   <input id="reqEmail" placeholder="example@gmail.com">
-  <button onclick="sendRequest()">Send Join Request</button>
+  <button style="background:#25D366;color:white;" onclick="sendRequest()">Send Request on WhatsApp</button>
   <div class="msg" id="reqMsg"></div>
-
   <div class="small-links">
     <a onclick="showBox('memberLoginBox')">Already Approved? Login</a>
     <a onclick="showBox('adminLoginBox')">Admin</a>
   </div>
 </div>
 
-<!-- 2. MEMBER LOGIN - CHUPA HUA -->
+<!-- 2. MEMBER LOGIN -->
 <div class="box hidden" id="memberLoginBox">
   <h1>Member Login</h1>
-  <p class="sub">Sirf Approved Member login karein</p>
+  <p class="sub">Admin se mila hua Member Code likhein</p>
   <label>Apni Gmail</label>
   <input id="memberEmail" placeholder="Approved Gmail">
+  <label>Member Code</label>
+  <input id="memberCode" placeholder="MRTEAM2026">
   <button class="green" onclick="memberLogin()">Login as Member</button>
   <button class="gray" onclick="showBox('publicBox')">Back</button>
   <div class="msg" id="memberMsg"></div>
 </div>
 
-<!-- 3. ADMIN LOGIN - CHUPA HUA -->
+<!-- 3. ADMIN LOGIN -->
 <div class="box hidden" id="adminLoginBox">
   <h1>Owner / Admin Login</h1>
   <p class="sub">Sirf Owner ke liye</p>
@@ -71,12 +71,13 @@ hr { border:1px solid #334155; margin:15px 0; }
 <!-- 4. ADMIN DASHBOARD -->
 <div class="box hidden" id="adminBox">
   <h1>Admin Panel</h1>
-  <p class="sub">Requests ko Approve / Reject karein</p>
-  <h3 style="margin-top:10px;">Pending Requests</h3>
-  <div id="pendingList"></div>
-  <hr>
-  <h3>Approved Members</h3>
-  <div id="approvedList"></div>
+  <p class="sub">Tumhara Member Code hai: <b style="color:#4ade80;">MRTEAM2026</b><br>Is code ko Approved bande ko WhatsApp pe bhej do</p>
+  <div class="card">
+    <b>Kaise Approve karna hai?</b><br><br>
+    1. Kisi ki request tumhare WhatsApp pe aayegi<br>
+    2. Tum usko WhatsApp pe Member Code bhej do<br>
+    3. Wo Login kar lega. Bas!
+  </div>
   <button class="red" onclick="logout()">Logout</button>
 </div>
 
@@ -93,9 +94,6 @@ hr { border:1px solid #334155; margin:15px 0; }
 </div>
 
 <script>
-function getData(k){ return JSON.parse(localStorage.getItem(k) || "[]"); }
-function saveData(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
-
 function showBox(id){
   ['publicBox','memberLoginBox','adminLoginBox','adminBox','memberBox'].forEach(x=>{
     document.getElementById(x).classList.add('hidden');
@@ -105,72 +103,33 @@ function showBox(id){
 
 function sendRequest(){
   let n = document.getElementById('reqName').value.trim();
-  let e = document.getElementById('reqEmail').value.trim().toLowerCase();
+  let e = document.getElementById('reqEmail').value.trim();
   if(!n || !e){ alert('Naam aur Gmail dono likhein'); return; }
-  let pending = getData('mr_pending');
-  let approved = getData('mr_approved');
-  if(pending.find(x=>x.email===e) || approved.find(x=>x.email===e)){
-    document.getElementById('reqMsg').innerText = 'Is Gmail se request pehle se bheji hui hai!';
-    return;
-  }
-  pending.push({name:n, email:e});
-  saveData('mr_pending', pending);
-  document.getElementById('reqMsg').innerText = 'Request bhej di gayi! Approve hone ka wait karein.';
-  document.getElementById('reqName').value='';
-  document.getElementById('reqEmail').value='';
+  // TUMHARA WHATSAPP NUMBER
+  let myNumber = "923266835197";
+  let msg = "Assalam-o-Alaikum! MR Team Join Request%0A%0AName: " + encodeURIComponent(n) + "%0AGmail: " + encodeURIComponent(e) + "%0A%0AMujhe MR Team me add kar lein.";
+  window.open("https://wa.me/" + myNumber + "?text=" + msg, "_blank");
+  document.getElementById('reqMsg').innerText = 'WhatsApp khul gaya hai! Wahan Send dabao.';
 }
 
 function adminLogin(){
   let p = document.getElementById('adminPass').value;
-  // PASSWORD YAHAN SE BADAL SAKTE HO
   if(p === 'mrteam123'){
     showBox('adminBox');
-    loadAdmin();
   } else {
     document.getElementById('adminMsg').innerText = 'Wrong Password!';
   }
 }
 
-function loadAdmin(){
-  let pending = getData('mr_pending');
-  let approved = getData('mr_approved');
-  let pl = document.getElementById('pendingList');
-  let al = document.getElementById('approvedList');
-  if(pending.length===0) pl.innerHTML='<p style="font-size:13px;color:#94a3b8;margin-top:8px;">Koi pending request nahi hai.</p>';
-  else pl.innerHTML = pending.map((u,i)=>`
-    <div class="card"><b>${u.name}</b><br>${u.email}<br>
-    <button class="green" style="width:48%;display:inline-block;" onclick="approve(${i})">Approve</button>
-    <button class="red" style="width:48%;display:inline-block;" onclick="reject(${i})">Reject</button>
-    </div>`).join('');
-  if(approved.length===0) al.innerHTML='<p style="font-size:13px;color:#94a3b8;margin-top:8px;">Abhi koi member nahi hai.</p>';
-  else al.innerHTML = approved.map(u=>`<div class="card"><b>${u.name}</b><br>${u.email}</div>`).join('');
-}
-
-function approve(i){
-  let pending = getData('mr_pending');
-  let approved = getData('mr_approved');
-  let user = pending.splice(i,1)[0];
-  approved.push(user);
-  saveData('mr_pending', pending);
-  saveData('mr_approved', approved);
-  loadAdmin();
-}
-function reject(i){
-  let pending = getData('mr_pending');
-  pending.splice(i,1);
-  saveData('mr_pending', pending);
-  loadAdmin();
-}
-
 function memberLogin(){
-  let e = document.getElementById('memberEmail').value.trim().toLowerCase();
-  let approved = getData('mr_approved');
-  let user = approved.find(x=>x.email===e);
-  if(user){
-    document.getElementById('welcomeMember').innerText = 'Hello ' + user.name + ' (' + user.email + ')';
+  let e = document.getElementById('memberEmail').value.trim();
+  let c = document.getElementById('memberCode').value.trim();
+  // MEMBER CODE - ISE BADAL SAKTE HO
+  if(c === 'MRTEAM2026' && e.length > 5){
+    document.getElementById('welcomeMember').innerText = 'Hello ' + e;
     showBox('memberBox');
   } else {
-    document.getElementById('memberMsg').innerText = 'Aap Approved nahi hain! Pehle Request bhejein.';
+    document.getElementById('memberMsg').innerText = 'Wrong Code ya Gmail! Admin se Code lo.';
   }
 }
 
