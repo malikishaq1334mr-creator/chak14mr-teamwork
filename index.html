@@ -1,40 +1,151 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chak No 14 MR Team Work - Multan</title>
+<title>MR Team - Join Request</title>
 <style>
-body{font-family:Arial;margin:0;background:#f4f4f4;text-align:center}
-.header{background:#0b5e2e;color:white;padding:40px 15px}
-.header h1{margin:0;font-size:32px}
-.box{background:white;margin:15px;padding:20px;border-radius:12px;text-align:left}
-.box h2{color:#0b5e2e}
-.btn{display:block;background:#25D366;color:white;padding:15px;margin:10px;border-radius:10px;text-decoration:none;font-weight:bold}
-.btn2{background:#007bff}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0f172a;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:15px}
+.card{background:#1e293b;width:100%;max-width:420px;padding:25px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.logo{text-align:center;font-size:28px;font-weight:900;color:#38bdf8;margin-bottom:5px}
+.sub{text-align:center;color:#94a3b8;font-size:14px;margin-bottom:20px}
+label{font-size:13px;color:#cbd5e1}
+input{width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;outline:none}
+input:focus{border-color:#38bdf8}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#38bdf8;color:#000;font-weight:800;font-size:16px;cursor:pointer}
+button:hover{background:#0ea5e9;color:#fff}
+.small{text-align:center;margin-top:14px;font-size:13px;color:#94a3b8}
+.small a{color:#38bdf8;cursor:pointer;text-decoration:underline}
+.msg{text-align:center;margin-top:10px;font-size:14px;color:#4ade80}
+.hidden{display:none}
+.admin-link{text-align:center;margin-top:20px;font-size:11px;color:#475569;cursor:pointer}
+table{width:100%;font-size:13px;border-collapse:collapse;margin-top:10px}
+td,th{border:1px solid #334155;padding:8px;text-align:left}
+.approve{background:#22c55e;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;border:0;width:auto}
+.reject{background:#ef4444;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;border:0;width:auto}
 </style>
 </head>
 <body>
-<div class="header">
-<h1>Chak No 14 MR Team Work</h1>
-<p>Multan - Hamari Team, Hamara Kaam</p>
-<p>Marketing | Poster Design | Video Editing</p>
+
+<!-- 1. PUBLIC PAGE - Sirf Aam Bande Ko Ye Nazar Aayega -->
+<div class="card" id="publicPage">
+  <div class="logo">MR TEAM</div>
+  <div class="sub">Professional Team - Join Request</div>
+  <label>Apna Naam</label>
+  <input id="reqName" placeholder="Apna poora naam likhen">
+  <label>Apni Gmail</label>
+  <input id="reqEmail" placeholder="example@gmail.com">
+  <button onclick="sendRequest()">Send Join Request</button>
+  <div class="msg" id="reqMsg"></div>
+  <div class="small">Already Approved? <a onclick="showMemberLogin()">Member Login</a></div>
+  <div class="admin-link" onclick="showAdminLogin()">Admin</div>
 </div>
-<div class="box">
-<h2>Hamari Services</h2>
-<p>✅ <b>Poster Design</b> - Business ke liye khoobsurat poster</p>
-<p>✅ <b>Video Editing</b> - Reels, TikTok aur YouTube ke liye video</p>
-<p>✅ <b>Social Media Marketing</b> - Facebook / Instagram pe promotion</p>
-<p>✅ <b>Business Promotion</b> - Apni dukan aur kaam ko mashhoor karein</p>
+
+<!-- 2. MEMBER LOGIN - Sirf Approved Member Ke Liye -->
+<div class="card hidden" id="memberLogin">
+  <div class="logo">Member Login</div>
+  <div class="sub">Sirf Approved Members</div>
+  <label>Apni Gmail</label>
+  <input id="memEmail" placeholder="Wahi Gmail jo request me di thi">
+  <button onclick="memberLogin()">Login</button>
+  <div class="msg" id="memMsg"></div>
+  <div class="small"><a onclick="backToPublic()">Back</a></div>
 </div>
-<div class="box">
-<h2>Hum Se Rabta Karein</h2>
-<p>Apne business ki marketing ke liye aaj hi rabta karein.</p>
-<a class="btn" href="https://wa.me/923266835197">WhatsApp 1 - 03266835197</a>
-<a class="btn" href="https://wa.me/923116281825">WhatsApp 2 - 03116281825</a>
-<a class="btn btn2" href="tel:+923183158214">Call 1 - 03183158214</a>
-<a class="btn btn2" href="tel:+923028597599">Call 2 - 03028597599</a>
+
+<!-- 3. MEMBER WORK PAGE - Approve Ke Baad -->
+<div class="card hidden" id="memberPage">
+  <div class="logo">Welcome! 🎉</div>
+  <div class="sub" id="welcomeText"></div>
+  <p style="text-align:center;color:#cbd5e1">Ye andar wala kaam wala page hai. Ye sirf approved members ko nazar aata hai.</p>
+  <button onclick="logout()">Logout</button>
 </div>
-<p>© 2026 Chak No 14 MR Team Work - Multan</p>
+
+<!-- 4. ADMIN LOGIN - Sirf Owner Ko -->
+<div class="card hidden" id="adminLogin">
+  <div class="logo">Owner / Admin</div>
+  <div class="sub">Sirf Owner Ke Liye</div>
+  <label>Admin Password</label>
+  <input type="password" id="adminPass" placeholder="Password likhen">
+  <button onclick="adminLogin()">Login as Admin</button>
+  <div class="msg" id="adminMsg"></div>
+  <div class="small"><a onclick="backToPublic()">Back</a></div>
+</div>
+
+<!-- 5. ADMIN DASHBOARD - Sirf Admin Ko -->
+<div class="card hidden" id="adminPage" style="max-width:600px">
+  <div class="logo">Admin Dashboard</div>
+  <div class="sub">Requests Approve / Reject Karen</div>
+  <div id="reqList"></div>
+  <button onclick="logout()" style="margin-top:15px;background:#ef4444;color:#fff">Logout Admin</button>
+</div>
+
+<script>
+// Data save hoga browser me
+let requests = JSON.parse(localStorage.getItem("mr_requests") || "[]");
+let approved = JSON.parse(localStorage.getItem("mr_approved") || "[]");
+
+function showAll(id){
+  ["publicPage","memberLogin","memberPage","adminLogin","adminPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+function backToPublic(){ showAll("publicPage"); }
+function showMemberLogin(){ showAll("memberLogin"); }
+function showAdminLogin(){ showAll("adminLogin"); }
+
+function sendRequest(){
+  let n=document.getElementById("reqName").value.trim();
+  let e=document.getElementById("reqEmail").value.trim().toLowerCase();
+  if(!n || !e){ document.getElementById("reqMsg").innerText="Pehle Naam aur Gmail likhen!"; return; }
+  requests.push({name:n,email:e});
+  localStorage.setItem("mr_requests",JSON.stringify(requests));
+  document.getElementById("reqMsg").innerText="Request bhej di gayi! Admin ke approve ka wait karen.";
+  document.getElementById("reqName").value=""; document.getElementById("reqEmail").value="";
+}
+
+function memberLogin(){
+  let e=document.getElementById("memEmail").value.trim().toLowerCase();
+  let found=approved.find(x=>x.email===e);
+  if(found){
+    document.getElementById("welcomeText").innerText="Hello "+found.name+", aap approve ho chuke hain!";
+    showAll("memberPage");
+  } else {
+    document.getElementById("memMsg").innerText="Aap abhi approve nahi hue. Pehle request bhejen.";
+    document.getElementById("memMsg").style.color="#f87171";
+  }
+}
+
+function adminLogin(){
+  let p=document.getElementById("adminPass").value;
+  // APNA PASSWORD YAHAN BADAL SAKTE HO
+  if(p==="admin123"){
+    showAll("adminPage"); loadRequests();
+  } else {
+    document.getElementById("adminMsg").innerText="Galat Password!";
+    document.getElementById("adminMsg").style.color="#f87171";
+  }
+}
+
+function loadRequests(){
+  let div=document.getElementById("reqList");
+  if(requests.length===0){ div.innerHTML="<p style='text-align:center'>Koi nayi request nahi hai.</p>"; return; }
+  let html="<table><tr><th>Naam</th><th>Gmail</th><th>Action</th></tr>";
+  requests.forEach((r,i)=>{
+    html+=`<tr><td>${r.name}</td><td>${r.email}</td><td><button class="approve" onclick="approveReq(${i})">Approve</button> <button class="reject" onclick="rejectReq(${i})">Reject</button></td></tr>`;
+  });
+  html+="</table>"; div.innerHTML=html;
+}
+function approveReq(i){
+  approved.push(requests[i]);
+  localStorage.setItem("mr_approved",JSON.stringify(approved));
+  requests.splice(i,1); localStorage.setItem("mr_requests",JSON.stringify(requests));
+  loadRequests(); alert("Approve ho gaya!");
+}
+function rejectReq(i){
+  requests.splice(i,1); localStorage.setItem("mr_requests",JSON.stringify(requests));
+  loadRequests();
+}
+function logout(){ showAll("publicPage"); }
+</script>
 </body>
 </html>
